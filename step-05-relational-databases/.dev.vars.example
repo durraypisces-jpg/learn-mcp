@@ -1,0 +1,7 @@
+# Copy this file to .dev.vars, which Git ignores, and put a random value there:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# The deployed Worker has its own, different value.
+BETTER_AUTH_SECRET=replace-me-with-a-long-random-value
+# The connection string of your Neon branch step-05-dev, from Connect in the Neon console.
+# It holds your database password, so it never goes in Git, a chat or a screenshot.
+DATABASE_URL=replace-me-with-your-neon-connection-string
