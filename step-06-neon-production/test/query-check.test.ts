@@ -1,0 +1,102 @@
+import { env } from "cloudflare:workers";
+import { beforeAll, expect, it } from "vite-plus/test";
+import { copyDemo } from "../scripts/copy-demo.ts";
+import { createOrder } from "../src/create-order.ts";
+import { withDatabase } from "../src/db.ts";
+import { listOrders } from "../src/orders.ts";
+import {
+	answerQuestion,
+	compareDesigns,
+	comparisonSchema,
+	describeSchema,
+	partSchema,
+	questionSchema,
+	summarize,
+} from "../src/sales.ts";
+import { runForTenant } from "../src/tenant.ts";
+import type { TenantDb } from "../src/tenant.ts";
+
+// Row-level security hides a query that forgot its company filter: the answer is
+// still right, and nobody notices. So this test runs the tools' own queries a
+// second time with a login that skips the rules. If the answers differ, a query
+// leans on the rules alone, and the first of our two walls is missing.
+
+const ORG = "org_query_check";
+
+beforeAll(async () => {
+	// Next to org_demo, which has the same numbers for its customers and orders.
+	await withDatabase(env.ADMIN_DATABASE_URL, async (client) => copyDemo(client, ORG));
+});
+
+const order = (customer: string, product: string) => ({
+	customer,
+	lines: [{ product, quantity: 2 }],
+	request_id: "7b0c2f0e-5a43-4a55-9d0f-0f6f5f0f6a04",
+});
+
+type Ask = (db: TenantDb) => Promise<object | string | null | undefined>;
+
+const QUERIES: Array<[string, Ask]> = [
+	...partSchema.options.map((part): (typeof QUERIES)[number] => [
+		`get_sales_summary by ${part}`,
+		async (db) => summarize(db, part, {}, 50),
+	]),
+	...questionSchema.options.map((question): (typeof QUERIES)[number] => [
+		`answer_business_question ${question}`,
+		async (db) => answerQuestion(db, question, {}, 50),
+	]),
+	...comparisonSchema.options.map((question): (typeof QUERIES)[number] => [
+		`compare_designs ${question}`,
+		async (db) => compareDesigns(db, question),
+	]),
+	["describe_schema", describeSchema],
+	["list_orders", async (db) => listOrders(db, {}, undefined, 50)],
+	[
+		"list_orders with filters",
+		async (db) => listOrders(db, { customer: "mart", product: "tea" }, undefined, 50),
+	],
+	["create_order", async (db) => createOrder(db, order("City Mart", "Green Tea"))],
+	[
+		"create_order, sent twice",
+		async (db) => {
+			await createOrder(db, order("City Mart", "Green Tea"));
+			return createOrder(db, order("City Mart", "Green Tea"));
+		},
+	],
+	["create_order, unknown customer", async (db) => createOrder(db, order("City", "Green Tea"))],
+	["create_order, unknown product", async (db) => createOrder(db, order("City Mart", "Tea"))],
+];
+
+// Runs the queries as ORG and then undoes them, so both logins start from the same data.
+async function answerOf(url: string, ask: Ask): ReturnType<Ask> {
+	const undo = new Error("undo");
+	let answer: Awaited<ReturnType<Ask>>;
+	await withDatabase(url, async (client) =>
+		runForTenant(client, ORG, "write", async (db) => {
+			answer = await ask(db);
+			throw undo;
+		}),
+	).catch((error: unknown) => {
+		if (error !== undo) {
+			throw error;
+		}
+	});
+	return answer;
+}
+
+const countCompanies: Ask = async (db) =>
+	db.rows("SELECT count(DISTINCT org_id)::int AS companies FROM orders WHERE $1::text <> ''");
+
+it("really has a login that skips the rules, or the rest would prove nothing", async () => {
+	expect(await answerOf(env.HYPERDRIVE.connectionString, countCompanies)).toEqual([
+		{ companies: 1 },
+	]);
+	expect(await answerOf(env.ADMIN_DATABASE_URL, countCompanies)).not.toEqual([{ companies: 1 }]);
+});
+
+it.each(QUERIES)("%s filters by company itself", async (_name, ask) => {
+	const withRules = await answerOf(env.HYPERDRIVE.connectionString, ask);
+	// Null means "no sales data", and text means "bad cursor". Both would prove nothing.
+	expect(withRules).toEqual(expect.any(Object));
+	expect(await answerOf(env.ADMIN_DATABASE_URL, ask)).toEqual(withRules);
+});
