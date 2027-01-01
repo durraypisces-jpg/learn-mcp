@@ -1,0 +1,124 @@
+/* The app gives its own colours and font as variables. The second value is for
+   apps that don't. light-dark() follows the theme that the app is in. */
+:root {
+	color-scheme: light dark;
+	--ink: var(--color-text-primary, light-dark(#1a1a1a, #f2f2f2));
+	--quiet: var(--color-text-secondary, light-dark(#5c5c5c, #b5b5b5));
+	--line: var(--color-border-secondary, light-dark(#d9d9d9, #454545));
+	--soft: var(--color-background-secondary, light-dark(#f4f4f4, #2c2c2c));
+	--danger: var(--color-text-danger, light-dark(#a3241b, #ff9c93));
+	--focus: var(--color-ring-primary, light-dark(#1f5fbf, #8ab8ff));
+	font-family: var(--font-sans, system-ui, sans-serif);
+	font-size: 14px;
+	line-height: 1.45;
+}
+body {
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	color: var(--ink);
+}
+/* The space is on our own element, because ChatGPT showed the page without the
+   space that body had above and below. */
+#root {
+	padding: 12px;
+}
+h1 {
+	margin: 0 0 4px;
+	font-size: 16px;
+}
+p {
+	margin: 0 0 8px;
+}
+.quiet {
+	color: var(--quiet);
+}
+.problem {
+	color: var(--danger);
+}
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	align-items: start;
+	justify-content: space-between;
+	margin-bottom: 4px;
+}
+button {
+	margin: 0 6px 8px 0;
+	padding: 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--border-radius-md, 8px);
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	cursor: pointer;
+}
+button:hover:enabled,
+button[aria-pressed="true"] {
+	background: var(--soft);
+}
+button[aria-pressed="true"] {
+	border-color: var(--ink);
+	font-weight: 600;
+}
+button:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+/* On a phone the table moves sideways inside its own box, and not the whole page. */
+.scroll {
+	overflow-x: auto;
+	margin-bottom: 8px;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+th,
+td {
+	padding: 6px 10px 6px 0;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+tbody th {
+	font-weight: 400;
+}
+thead th {
+	color: var(--quiet);
+	font-weight: 600;
+	white-space: nowrap;
+}
+td.day {
+	white-space: nowrap;
+}
+.number {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+/* A narrow screen shows the columns that matter most, and no total is cut off. */
+@media (max-width: 480px) {
+	.less {
+		display: none;
+	}
+	thead th,
+	td.day {
+		white-space: normal;
+	}
+	th,
+	td {
+		padding-right: 6px;
+	}
+	th:last-child,
+	td:last-child {
+		padding-right: 0;
+	}
+	td.day {
+		min-width: 3.6em;
+	}
+}

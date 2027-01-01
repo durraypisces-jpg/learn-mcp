@@ -1,0 +1,118 @@
+/* One blue for all bars, because they all show the same thing. It was checked for
+   contrast on a light and on a dark background. */
+:root {
+	--bar: light-dark(#257de0, #338ced);
+}
+.totals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 28px;
+	margin: 4px 0 14px;
+}
+.totals dt {
+	color: var(--quiet);
+}
+.totals dd {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+}
+figure {
+	margin: 0 0 8px;
+}
+.plot {
+	position: relative;
+	height: 170px;
+	margin: 14px 0 30px 48px;
+}
+.tick {
+	position: absolute;
+	right: 0;
+	left: 0;
+	border-top: 1px solid var(--line);
+}
+.tick span {
+	position: absolute;
+	right: 100%;
+	margin-right: 8px;
+	transform: translateY(-50%);
+	color: var(--quiet);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.columns {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.columns li {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+}
+/* The whole height reacts, so a short column is as easy to hit as a long one. */
+.columns button {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0 1px;
+	border: 0;
+	border-radius: 0;
+}
+.columns .bar {
+	width: 100%;
+	max-width: 24px;
+	border-radius: 4px 4px 0 0;
+}
+.columns .name {
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	padding-top: 6px;
+	transform: translateX(-50%);
+	color: var(--quiet);
+	font-size: 12px;
+	white-space: nowrap;
+}
+.bar {
+	background: var(--bar);
+}
+.ranking {
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+}
+.ranking li {
+	display: grid;
+	grid-template-columns: minmax(90px, 32%) 1fr;
+	gap: 10px;
+	align-items: center;
+	padding: 4px 0;
+}
+.track {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+/* 8em stay free for the number. No bar may shrink, or its length would be wrong. */
+.track .bar {
+	flex: none;
+	height: 16px;
+	min-width: 2px;
+	border-radius: 0 4px 4px 0;
+}
+summary {
+	cursor: pointer;
+}
+@media (forced-colors: active) {
+	.bar {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+}

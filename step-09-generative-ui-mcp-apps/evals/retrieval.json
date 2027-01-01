@@ -1,0 +1,68 @@
+{
+	"minimum": {
+		"@cf/baai/bge-m3": { "found": 10, "abstained": 2 },
+		"test-words-v1": { "found": 8, "abstained": 2 }
+	},
+	"questions": [
+		{
+			"company": "small-shop",
+			"question": "A customer receives a damaged product. How soon must the salesperson report it, and what evidence is required?",
+			"expected": { "document": "Returns policy", "line": 3 }
+		},
+		{
+			"company": "small-shop",
+			"question": "A shop that has never bought from us wants to pay next week. Is that allowed?",
+			"expected": { "document": "Credit terms", "line": 1 }
+		},
+		{
+			"company": "small-shop",
+			"question": "Who has to say yes when a buyer wants 12% off?",
+			"expected": { "document": "Discount policy", "line": 3 }
+		},
+		{
+			"company": "small-shop",
+			"question": "How much money can one customer owe us in total?",
+			"expected": { "document": "Credit terms", "line": 3 }
+		},
+		{
+			"company": "small-shop",
+			"question": "Can a customer exchange a product after 30 days if they have the original receipt?",
+			"expected": { "document": "Returns policy", "line": 6 }
+		},
+		{
+			"company": "small-shop",
+			"question": "Do we deliver on Sundays?",
+			"expected": "abstain"
+		},
+		{
+			"company": "retailer",
+			"question": "The box arrived crushed. How much time does the customer have to tell us?",
+			"expected": { "document": "Returns policy", "line": 3 }
+		},
+		{
+			"company": "retailer",
+			"question": "Somebody bought this in the end-of-season sale and wants the money back. Is that possible?",
+			"expected": { "document": "Returns policy", "line": 5 }
+		},
+		{
+			"company": "retailer",
+			"question": "Can the customer use a coupon and the offer for new customers together?",
+			"expected": { "document": "Discount policy", "line": 4 }
+		},
+		{
+			"company": "retailer",
+			"question": "How long does a business have to pay its invoice?",
+			"expected": { "document": "Credit terms", "line": 2 }
+		},
+		{
+			"company": "retailer",
+			"question": "What does it cost a customer to pay after the deadline?",
+			"expected": { "document": "Credit terms", "line": 4 }
+		},
+		{
+			"company": "retailer",
+			"question": "Do we wrap products as gifts?",
+			"expected": "abstain"
+		}
+	]
+}

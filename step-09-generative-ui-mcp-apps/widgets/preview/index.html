@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Preview of the screens</title>
+		<style>
+			body {
+				color-scheme: light;
+				background: #fff;
+				margin: 16px;
+				font: 14px system-ui;
+			}
+			body.dark {
+				color-scheme: dark;
+				background: #262624;
+				color: #eee;
+			}
+			iframe {
+				display: block;
+				width: 100%;
+				border: 1px solid #8886;
+				border-radius: 8px;
+			}
+			#frame {
+				margin: 12px 0;
+				max-width: 720px;
+			}
+			#frame.narrow {
+				max-width: 340px;
+			}
+			pre {
+				white-space: pre-wrap;
+			}
+		</style>
+	</head>
+	<body>
+		<label
+			>Page and sample
+			<select id="sample"></select
+		></label>
+		<label><input type="checkbox" id="dark" /> Dark</label>
+		<label><input type="checkbox" id="narrow" /> Narrow</label>
+		<div id="frame"></div>
+		<pre id="log" aria-label="What the page asked for"></pre>
+		<script type="module" src="./preview.ts"></script>
+	</body>
+</html>
